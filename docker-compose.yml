@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    image: expired-novel
+    container_name: expired-novel
+    ports:
+      - "11006:80"
+    environment:
+      APP_NAME: 고전서재
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:11006
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/database/database.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    volumes:
+      - ./books:/var/www/html/books:ro
+      - app-data:/var/www/html/storage/database
+    restart: unless-stopped
+
+volumes:
+  app-data:

@@ -119,17 +119,23 @@
             content.style.columnCount = n;
             content.style.columnGap = gap + 'px';
             step = W + gap;
-            // 마지막 요소가 놓인 단의 위치로 전체 쪽수를 계산
-            const last = content.lastElementChild;
-            const rects = last ? last.getClientRects() : [];
-            const x = rects.length ? rects[rects.length - 1].left - content.getBoundingClientRect().left : 0;
-            pages = Math.max(1, Math.floor((x + 1) / step) + 1);
+            countPages();
         } else {
             content.style.width = content.style.columnCount = content.style.columnGap = content.style.transform = '';
             pages = 1;
             page = 0;
         }
         requestAnimationFrame(() => { content.style.transition = ''; });
+    }
+
+    // 마지막 요소가 놓인 단의 위치로 전체 쪽수를 계산
+    // (글꼴이 늦게 내려와 글이 다시 흐르면 쪽수가 바뀌므로, 넘길 때마다 다시 셉니다)
+    function countPages() {
+        const last = content.lastElementChild;
+        const rects = last ? last.getClientRects() : [];
+        const x = rects.length ? rects[rects.length - 1].left - content.getBoundingClientRect().left : 0;
+        pages = Math.max(1, Math.floor((x + 1) / step) + 1);
+        return pages;
     }
 
     function go(p, animate = true) {
@@ -201,7 +207,7 @@
     function next() {
         if (busy) return;
         if (isPaged()) {
-            if (page < pages - 1) return go(page + 1);
+            if (page < countPages() - 1) return go(page + 1);
         } else if (vMax() - vPos() > 4) {
             const amt = (effMode() === 'vertical' ? viewport.clientWidth : viewport.clientHeight) * 0.92;
             return vSet(Math.min(vMax(), vPos() + amt), true);
@@ -264,6 +270,17 @@
     let rTimer;
     addEventListener('resize', () => { clearTimeout(rTimer); rTimer = setTimeout(() => relayout(), 150); });
     document.fonts && document.fonts.ready.then(() => relayout());
+    // 한글 웹글꼴은 글자 묶음별로 나뉘어 있어서, 새 장을 펼치면 그 장의 글자 조각이 뒤늦게 내려옵니다.
+    // 그때마다 쪽수를 다시 세야 마지막 쪽까지 넘길 수 있습니다(특히 휴대폰).
+    let fTimer;
+    document.fonts?.addEventListener?.('loadingdone', () => {
+        clearTimeout(fTimer);
+        fTimer = setTimeout(() => {
+            if (!ready || !isPaged()) return update();
+            countPages();
+            if (page > pages - 1) go(pages - 1, false); else update();
+        }, 120);
+    });
 
     // ---------- 입력 ----------
     $('[data-next]').addEventListener('click', next);

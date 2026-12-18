@@ -40,6 +40,10 @@
                 <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5zM13 4h5.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H13z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
                 기본 리더로 보기
             </a>
+            <a href="{{ route('sheet', $book) }}">
+                <svg viewBox="0 0 24 24" width="18" height="18"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9.5h16M4 14.5h16M10 4v16" stroke="currentColor" stroke-width="1.4"/></svg>
+                스프레드시트로 보기
+            </a>
             <a href="{{ route('shelf') }}">
                 <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 책장으로

@@ -13,9 +13,9 @@ class LibraryController extends Controller
 
     public function shelf(Request $request)
     {
-        $category = $request->query('category');
+        $category = in_array($request->query('category'), self::CATEGORIES, true) ? $request->query('category') : null;
         $books = Book::query()
-            ->when(in_array($category, self::CATEGORIES, true), fn ($q) => $q->where('category', $category))
+            ->when($category, fn ($q) => $q->where('category', $category))
             ->orderBy('title')
             ->get();
 
@@ -87,6 +87,15 @@ class LibraryController extends Controller
         ]]);
     }
 
+    public function sheet(Book $book)
+    {
+        return view('sheet', ['book' => $book, 'payload' => $this->payload($book) + [
+            'year' => $book->year,
+            'category' => $book->category,
+            'shelfUrl' => route('shelf'),
+        ]]);
+    }
+
     private function payload(Book $book): array
     {
         $chapters = $book->chapters()->get(['id', 'position', 'title', 'char_count']);
@@ -98,6 +107,7 @@ class LibraryController extends Controller
             'api' => url('/api/books/'.rawurlencode($book->slug).'/chapters'),
             'readUrl' => route('read', $book),
             'chatUrl' => route('chat', $book),
+            'sheetUrl' => route('sheet', $book),
             'chapters' => $chapters->map(fn ($c) => ['title' => $c->title, 'chars' => $c->char_count])->values(),
         ];
     }

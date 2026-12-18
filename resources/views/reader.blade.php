@@ -9,7 +9,10 @@
         try {
             const q = new URLSearchParams(location.search);
             if (q.has('classic')) localStorage.setItem('readerKind', 'classic');
-            else if (localStorage.getItem('readerKind') === 'chat') location.replace({{ Js::from(route('chat', $book)) }} + location.search);
+            else {
+                const to = { chat: {{ Js::from(route('chat', $book)) }}, sheet: {{ Js::from(route('sheet', $book)) }} }[localStorage.getItem('readerKind')];
+                if (to) location.replace(to + location.search);
+            }
         } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,6 +96,7 @@
         <div class="r-kinds">
             <span class="is-on"><i class="k-book"></i><b>책 리더</b><small>쪽 넘김 · 스크롤 · 세로쓰기</small></span>
             <a href="{{ route('chat', $book) }}"><i class="k-chat"></i><b>AI 채팅</b><small>대화하듯 이어서 읽기</small></a>
+            <a href="{{ route('sheet', $book) }}"><i class="k-sheet"></i><b>스프레드시트</b><small>표 속에 숨어서 읽기</small></a>
         </div>
 
         <h3>보기 방식</h3>

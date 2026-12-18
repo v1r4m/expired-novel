@@ -374,6 +374,9 @@
                     `${multi ? `모두 ${chapters.length}장, ` : ''}${fmt(totalChars)}자 분량이라 천천히 읽어도 ${B.minutes}분쯤이면 다 읽을 수 있어요.`,
                     '줄거리를 미리 말하면 재미가 없으니까, 직접 읽어 보는 게 제일 좋아요. ‘계속’이라고 하면 이어서 읽어 드릴게요.',
                 ]);
+            } else if (/엑셀|시트|스프레드|표로/.test(text)) {
+                await say(['스프레드시트 리더로 옮겨 드릴게요. 회사에서 읽기 좋아요.']);
+                location.href = B.sheetUrl;
             } else if (/기본\s*리더|책처럼|종이|페이지/.test(text)) {
                 await say(['기본 리더로 옮겨 드릴게요. 읽던 자리는 그대로 이어져요.']);
                 location.href = B.readUrl + '?classic=1';

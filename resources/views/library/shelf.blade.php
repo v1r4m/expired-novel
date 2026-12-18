@@ -6,7 +6,7 @@
     <h1>책장</h1>
     <div class="page-sub">
         <label class="lib-select">
-            <span class="lib-select-label">고전서재 <b>{{ $category ? ($counts[$category] ?? 0) : $total }}</b></span>
+            <span class="lib-select-label">{{ $category ? $category.'소설' : '전체' }} <b>{{ $category ? ($counts[$category] ?? 0) : $total }}</b></span>
             <svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             <select onchange="location.href=this.value" aria-label="분류">
                 <option value="{{ route('shelf') }}" @selected(! $category)>전체 ({{ $total }})</option>
@@ -19,6 +19,15 @@
             <button type="button" data-sort-key="recent">최근 읽은 순</button>
             <button type="button" data-sort-key="title">제목순</button>
         </div>
+    </div>
+    <div class="reader-pick" data-reader-pick>
+        <span>리더기</span>
+        <div class="seg">
+            <button type="button" data-kind="classic">책 리더</button>
+            <button type="button" data-kind="chat">AI 채팅</button>
+            <button type="button" data-kind="sheet">스프레드시트</button>
+        </div>
+        <small data-reader-desc></small>
     </div>
 </header>
 

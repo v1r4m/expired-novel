@@ -65,4 +65,31 @@
             cont.hidden = false;
         }
     }
+
+    // 리더기 고르기: 책을 누르면 고른 리더기로 바로 열립니다.
+    const KINDS = {
+        classic: { path: '', desc: '쪽 넘김 · 펼침 · 스크롤 · 세로쓰기' },
+        chat: { path: '/chat', desc: 'AI와 대화하듯 이어서 읽기' },
+        sheet: { path: '/sheet', desc: '표 속에 숨어서 읽기 · Esc로 숨기기' },
+    };
+    const applyKind = (kind) => {
+        if (!KINDS[kind]) kind = 'classic';
+        document.querySelectorAll('a.tile, .continue-card').forEach((a) => {
+            const base = a.getAttribute('href').replace(/\/(chat|sheet)$/, '').replace(/\?classic=1$/, '');
+            if (base === '#') return;
+            a.setAttribute('href', base + (kind === 'classic' ? '?classic=1' : KINDS[kind].path));
+        });
+        const pick = document.querySelector('[data-reader-pick]');
+        if (pick) {
+            pick.querySelectorAll('[data-kind]').forEach((b) => b.classList.toggle('is-on', b.dataset.kind === kind));
+            pick.querySelector('[data-reader-desc]').textContent = KINDS[kind].desc;
+        }
+    };
+    document.querySelector('[data-reader-pick]')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-kind]');
+        if (!b) return;
+        localStorage.setItem('readerKind', b.dataset.kind);
+        applyKind(b.dataset.kind);
+    });
+    applyKind(localStorage.getItem('readerKind') || 'classic');
 })();

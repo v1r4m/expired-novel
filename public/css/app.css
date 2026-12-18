@@ -39,6 +39,9 @@ body.library { background: var(--green); min-height: 100vh; }
 .lib-select b { color: var(--muted); font-weight: 500; margin-left: 4px; }
 .lib-select select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
+.reader-pick { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.reader-pick > span { font-size: 14px; font-weight: 700; }
+.reader-pick small { color: var(--muted); font-size: 12.5px; }
 .seg { display: inline-flex; background: #f3f3f3; border-radius: 999px; padding: 3px; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: #777; cursor: pointer; }
 .seg button.is-on { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }

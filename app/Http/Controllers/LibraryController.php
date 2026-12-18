@@ -73,18 +73,33 @@ class LibraryController extends Controller
 
     public function read(Book $book)
     {
+        return view('reader', ['book' => $book, 'payload' => $this->payload($book)]);
+    }
+
+    public function chat(Book $book)
+    {
+        return view('chat', ['book' => $book, 'payload' => $this->payload($book) + [
+            'year' => $book->year,
+            'category' => $book->category,
+            'minutes' => $book->readingMinutes(),
+            'readUrl' => route('read', $book),
+            'shelfUrl' => route('shelf'),
+        ]]);
+    }
+
+    private function payload(Book $book): array
+    {
         $chapters = $book->chapters()->get(['id', 'position', 'title', 'char_count']);
 
-        return view('reader', [
-            'book' => $book,
-            'payload' => [
-                'slug' => $book->slug,
-                'title' => $book->title,
-                'author' => $book->author,
-                'api' => url('/api/books/'.rawurlencode($book->slug).'/chapters'),
-                'chapters' => $chapters->map(fn ($c) => ['title' => $c->title, 'chars' => $c->char_count])->values(),
-            ],
-        ]);
+        return [
+            'slug' => $book->slug,
+            'title' => $book->title,
+            'author' => $book->author,
+            'api' => url('/api/books/'.rawurlencode($book->slug).'/chapters'),
+            'readUrl' => route('read', $book),
+            'chatUrl' => route('chat', $book),
+            'chapters' => $chapters->map(fn ($c) => ['title' => $c->title, 'chars' => $c->char_count])->values(),
+        ];
     }
 
     public function chapter(Book $book, int $position)

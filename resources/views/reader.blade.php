@@ -4,6 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $book->title }} · 고전서재</title>
+    <script>
+        // 마지막으로 고른 리더기로 엽니다. ?classic 이 붙으면 기본 리더를 고른 것으로 기억합니다.
+        try {
+            const q = new URLSearchParams(location.search);
+            if (q.has('classic')) localStorage.setItem('readerKind', 'classic');
+            else if (localStorage.getItem('readerKind') === 'chat') location.replace({{ Js::from(route('chat', $book)) }} + location.search);
+        } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700;900&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
@@ -70,6 +78,7 @@
                     <span>{{ $book->author }}@if ($book->year) · {{ $book->year }}@endif</span>
                     <span>{{ $book->category }}소설 · 약 {{ $book->readingMinutes() }}분</span>
                     <span class="r-book-links">
+                        <a href="{{ route('chat', $book) }}">대화로 읽기</a>
                         <a href="{{ route('download', $book) }}">txt 받기</a>
                         @if ($book->source_url)<a href="{{ $book->source_url }}" target="_blank" rel="noopener">원문 출처</a>@endif
                     </span>
@@ -80,6 +89,12 @@
     </aside>
 
     <aside class="r-panel r-settings" data-panel="settings" hidden>
+        <h3>리더기</h3>
+        <div class="r-kinds">
+            <span class="is-on"><i class="k-book"></i><b>책 리더</b><small>쪽 넘김 · 스크롤 · 세로쓰기</small></span>
+            <a href="{{ route('chat', $book) }}"><i class="k-chat"></i><b>AI 채팅</b><small>대화하듯 이어서 읽기</small></a>
+        </div>
+
         <h3>보기 방식</h3>
         <div class="r-modes" data-setting="mode">
             <button data-value="page"><i class="m-page"></i>한 쪽 넘김</button>
